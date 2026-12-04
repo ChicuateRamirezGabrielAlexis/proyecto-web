@@ -1,9 +1,116 @@
 services:
-  web:
-    image: nginx:alpine
-    container_name: proyecto-web-nginx
+  apache-php:
+    build:
+      context: ./docker/apache-php
+      dockerfile: Dockerfile
+    container_name: lisi_apache_php
     ports:
       - "80:80"
     volumes:
-      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./php-app/public:/var/www/html
+    environment:
+      - DB_HOST=mysql
+      - DB_NAME=proyecto_web
+      - DB_USER=webuser
+      - DB_PASS=webpass123
+      - PYTHON_API_URL=http://python-api:5000
+    depends_on:
+      mysql:
+        condition: service_healthy
+      python-api:
+        condition: service_started
     restart: unless-stopped
+    networks:
+      - lisi_network
+
+  python-api:
+    build:
+      context: ./python-app
+      dockerfile: Dockerfile
+    container_name: lisi_python_api
+    environment:
+      - DB_HOST=mysql
+      - DB_NAME=proyecto_web
+      - DB_USER=webuser
+      - DB_PASS=webpass123
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - lisi_network
+
+  mysql:
+    image: mysql:8.0
+    container_name: lisi_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword123
+      MYSQL_DATABASE: proyecto_web
+      MYSQL_USER: webuser
+      MYSQL_PASSWORD: webpass123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword123"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - lisi_network
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: lisi_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      - PMA_HOST=mysql
+      - PMA_PORT=3306
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - lisi_network
+
+  ftp:
+    build:
+      context: ./docker/ftp
+      dockerfile: Dockerfile
+    container_name: lisi_ftp
+    restart: unless-stopped
+    ports:
+      - "21:21"
+      - "30000-30009:30000-30009"
+    environment:
+      - FTP_USER=webuser
+      - FTP_PASS=webpass123
+      - PASV_ADDRESS=192.168.1.90
+    volumes:
+      - ./php-app/public:/home/webuser/public_html
+    networks:
+      - lisi_network
+
+  sftp:
+    image: atmoz/sftp
+    container_name: lisi_sftp
+    restart: unless-stopped
+    ports:
+      - "2222:22"
+    environment:
+      - SFTP_USERS=webuser:webpass123:1001:1001:public_html
+    volumes:
+      - ./php-app/public:/home/webuser/public_html
+    networks:
+      - lisi_network
+
+volumes:
+  mysql_data:
+
+networks:
+  lisi_network:
+    driver: bridge

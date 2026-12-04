@@ -1,0 +1,7 @@
+# Datos persistentes y archivos locales
+mysql-data/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
