@@ -1,8 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
-  <polygon points="18,4 46,4 60,18 60,46 46,60 18,60 4,46 4,18" fill="#141923" stroke="#E09F1F" stroke-width="3.5"/>
-  <rect x="13" y="23" width="6" height="18" rx="1.5" fill="#E09F1F"/>
-  <rect x="20" y="18" width="6" height="28" rx="1.5" fill="#F2F4F7"/>
-  <rect x="26" y="29" width="12" height="6" fill="#E09F1F"/>
-  <rect x="38" y="18" width="6" height="28" rx="1.5" fill="#F2F4F7"/>
-  <rect x="45" y="23" width="6" height="18" rx="1.5" fill="#E09F1F"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" fill="none">
+  <defs>
+    <linearGradient id="dalaPrism" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8052ff"/>
+      <stop offset="100%" stop-color="#15846e"/>
+    </linearGradient>
+  </defs>
+  <polygon points="20,3 37,33 24,33 20,24 16,33 3,33" fill="url(#dalaPrism)"/>
+  <polygon points="20,12 27,26 13,26" fill="#000000"/>
+  <polygon points="20,17 23,24 17,24" fill="#ffb829"/>
 </svg>
