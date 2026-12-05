@@ -6,24 +6,31 @@ app = Flask(__name__)
 
 
 def get_db_connection():
-    return mysql.connector.connect(
+    conn = mysql.connector.connect(
         host=os.getenv("DB_HOST", "mysql"),
-        user=os.getenv("DB_USER", "webuser"),
-        password=os.getenv("DB_PASS", "webpass123"),
-        database=os.getenv("DB_NAME", "proyecto_web"),
+        user=os.getenv("DB_USER", "ironforge_user"),
+        password=os.getenv("DB_PASS", "IronForgePass2026"),
+        database=os.getenv("DB_NAME", "ironforge_db"),
         charset="utf8mb4",
+        collation="utf8mb4_unicode_ci",
     )
+    return conn
 
 
 @app.route("/status", methods=["GET"])
 def status():
     try:
         conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT COUNT(*) FROM chat_mensajes")
+        total_msgs = cursor.fetchone()[0]
+        cursor.close()
         conn.close()
         return jsonify({
             "service": "python-flask",
             "status": "online",
             "database": "connected",
+            "chat_messages": total_msgs,
         })
     except Exception as exc:
         return jsonify({
@@ -39,7 +46,7 @@ def get_messages():
         conn = get_db_connection()
         cursor = conn.cursor(dictionary=True)
         cursor.execute(
-            "SELECT id, usuario, mensaje, DATE_FORMAT(creado_en, '%Y-%m-%d %H:%i:%s') AS creado_en "
+            "SELECT id, usuario, mensaje, DATE_FORMAT(creado_en, '%d/%m %H:%i') AS creado_en "
             "FROM chat_mensajes ORDER BY id DESC LIMIT 50"
         )
         rows = cursor.fetchall()
@@ -58,7 +65,7 @@ def post_message():
     mensaje = str(data.get("mensaje", "")).strip()[:1000]
 
     if not usuario or not mensaje:
-        return jsonify({"ok": False, "error": "Nombre y mensaje son obligatorios."}), 400
+        return jsonify({"ok": False, "error": "Escribe tu nombre y tu mensaje para continuar."}), 400
 
     try:
         conn = get_db_connection()

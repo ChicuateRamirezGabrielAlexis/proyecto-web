@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
-  <defs>
-    <linearGradient id="ntGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#6366f1"/>
-    </linearGradient>
-  </defs>
-  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#ntGrad)"/>
-  <path d="M19 44V20h6l14 16V20h6v24h-6L25 28v16h-6z" fill="#ffffff"/>
+  <polygon points="18,4 46,4 60,18 60,46 46,60 18,60 4,46 4,18" fill="#141923" stroke="#E09F1F" stroke-width="3.5"/>
+  <rect x="13" y="23" width="6" height="18" rx="1.5" fill="#E09F1F"/>
+  <rect x="20" y="18" width="6" height="28" rx="1.5" fill="#F2F4F7"/>
+  <rect x="26" y="29" width="12" height="6" fill="#E09F1F"/>
+  <rect x="38" y="18" width="6" height="28" rx="1.5" fill="#F2F4F7"/>
+  <rect x="45" y="23" width="6" height="18" rx="1.5" fill="#E09F1F"/>
 </svg>

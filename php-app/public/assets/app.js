@@ -4,14 +4,55 @@ document.addEventListener('DOMContentLoaded', () => {
   const navLinks = document.getElementById('navLinks');
   if (navToggle && navLinks) {
     navToggle.addEventListener('click', () => {
-      navLinks.classList.toggle('open');
+      const open = navLinks.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     navLinks.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => navLinks.classList.remove('open'));
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      });
     });
   }
 
-  // Verificar estado del microservicio Python
+  // Filtro por categoría en Planes y Servicios
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const planItems = document.querySelectorAll('.plan-item');
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.filter;
+      filterBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      planItems.forEach((item) => {
+        const match = cat === 'all' || item.dataset.category === cat;
+        item.style.display = match ? 'flex' : 'none';
+      });
+    });
+  });
+
+  // Botones "Elegir plan" -> preseleccionan el plan en el formulario de inscripción
+  const interesSelect = document.getElementById('contactoInteres');
+  const mensajeInput = document.getElementById('contactoMensaje');
+  document.querySelectorAll('[data-select-plan]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const planName = btn.dataset.selectPlan;
+      if (interesSelect) {
+        const matchOpt = Array.from(interesSelect.options).find(
+          (o) => o.value.toLowerCase() === planName.toLowerCase()
+        );
+        if (matchOpt) {
+          interesSelect.value = matchOpt.value;
+        } else {
+          interesSelect.value = 'Inscripción / Información general';
+        }
+      }
+      if (mensajeInput && mensajeInput.value.trim() === '') {
+        mensajeInput.value = `Me interesa recibir información e inscribirme en: ${planName}.`;
+      }
+    });
+  });
+
+  // Estado del microservicio Python (Flask)
   const pythonStatusEl = document.getElementById('pythonStatus');
   async function checkPythonStatus() {
     if (!pythonStatusEl) return;
@@ -19,21 +60,31 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch('/api/python/status');
       const data = await res.json();
       if (res.ok && data.status === 'online') {
-        pythonStatusEl.textContent = 'Activo (Flask + MySQL)';
-        pythonStatusEl.className = 'pill-ok';
+        pythonStatusEl.textContent = 'En línea (Flask + MySQL)';
+        pythonStatusEl.className = 'status-ok';
       } else {
-        pythonStatusEl.textContent = 'Con advertencia';
+        pythonStatusEl.textContent = 'Revisar conexión DB';
       }
     } catch {
-      pythonStatusEl.textContent = 'Sin conexión';
+      pythonStatusEl.textContent = 'Sin respuesta';
     }
   }
   checkPythonStatus();
 
-  // Área de chat (Python + MySQL)
+  // Área de chat en vivo (Python + MySQL)
   const chatMessagesEl = document.getElementById('chatMessages');
   const chatForm = document.getElementById('chatForm');
   const chatFeedback = document.getElementById('chatFeedback');
+  const chatMsgInput = document.getElementById('chatMensaje');
+
+  document.querySelectorAll('[data-quick-msg]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (chatMsgInput) {
+        chatMsgInput.value = btn.dataset.quickMsg;
+        chatMsgInput.focus();
+      }
+    });
+  });
 
   function escapeHtml(text) {
     const div = document.createElement('div');
@@ -48,9 +99,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await res.json();
       if (!res.ok || !data.ok) return;
 
+      if (data.mensajes.length === 0) {
+        chatMessagesEl.innerHTML = '<div class="chat-msg">Aún no hay mensajes. Escribe el primero para iniciar la conversación.</div>';
+        return;
+      }
+
       chatMessagesEl.innerHTML = data.mensajes.map((m) => `
         <div class="chat-msg">
-          <div class="chat-msg-header">
+          <div class="chat-msg-head">
             <strong>${escapeHtml(m.usuario)}</strong>
             <span class="chat-msg-time">${escapeHtml(m.creado_en)}</span>
           </div>
@@ -59,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `).join('');
       chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
     } catch {
-      // Silencioso en polling
+      // Reintento silencioso en el siguiente ciclo
     }
   }
 
@@ -67,10 +123,10 @@ document.addEventListener('DOMContentLoaded', () => {
     chatForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const usuario = document.getElementById('chatUsuario').value.trim();
-      const mensaje = document.getElementById('chatMensaje').value.trim();
+      const mensaje = chatMsgInput.value.trim();
       if (!usuario || !mensaje) return;
 
-      chatFeedback.textContent = 'Enviando...';
+      chatFeedback.textContent = 'Enviando mensaje...';
       chatFeedback.className = 'feedback';
 
       try {
@@ -81,8 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const data = await res.json();
         if (res.ok && data.ok) {
-          document.getElementById('chatMensaje').value = '';
-          chatFeedback.textContent = 'Mensaje guardado en MySQL vía Python.';
+          chatMsgInput.value = '';
+          chatFeedback.textContent = 'Mensaje publicado y guardado en MySQL mediante Python.';
           chatFeedback.className = 'feedback ok';
           await loadChat();
         } else {
@@ -90,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
           chatFeedback.className = 'feedback err';
         }
       } catch {
-        chatFeedback.textContent = 'Error de red al conectar con Python.';
+        chatFeedback.textContent = 'No se pudo conectar con el servicio Python de chat.';
         chatFeedback.className = 'feedback err';
       }
     });
@@ -99,20 +155,21 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(loadChat, 5000);
   }
 
-  // Formulario de contacto (PHP + MySQL)
+  // Formulario de inscripción / clase de prueba / contacto (PHP + MySQL)
   const contactForm = document.getElementById('contactForm');
   const contactFeedback = document.getElementById('contactFeedback');
 
   if (contactForm) {
     contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      contactFeedback.textContent = 'Enviando...';
+      contactFeedback.textContent = 'Registrando solicitud...';
       contactFeedback.className = 'feedback';
 
       const payload = {
         nombre: document.getElementById('contactoNombre').value.trim(),
         correo: document.getElementById('contactoCorreo').value.trim(),
-        asunto: document.getElementById('contactoAsunto').value.trim(),
+        telefono: document.getElementById('contactoTelefono').value.trim(),
+        interes: document.getElementById('contactoInteres').value,
         mensaje: document.getElementById('contactoMensaje').value.trim(),
       };
 
@@ -128,11 +185,11 @@ document.addEventListener('DOMContentLoaded', () => {
           contactFeedback.textContent = data.mensaje;
           contactFeedback.className = 'feedback ok';
         } else {
-          contactFeedback.textContent = data.error || 'No se pudo enviar el formulario.';
+          contactFeedback.textContent = data.error || 'No se pudo registrar la solicitud.';
           contactFeedback.className = 'feedback err';
         }
       } catch {
-        contactFeedback.textContent = 'Error de conexión con el servidor PHP.';
+        contactFeedback.textContent = 'No se pudo conectar con el servidor PHP.';
         contactFeedback.className = 'feedback err';
       }
     });
