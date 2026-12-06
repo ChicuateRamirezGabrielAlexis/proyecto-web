@@ -1,11 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
   <defs>
-    <linearGradient id="dalaPrism" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+    <linearGradient id="ifBrandGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#8052ff"/>
-      <stop offset="100%" stop-color="#15846e"/>
+      <stop offset="55%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#ffb829"/>
     </linearGradient>
   </defs>
-  <polygon points="20,3 37,33 24,33 20,24 16,33 3,33" fill="url(#dalaPrism)"/>
-  <polygon points="20,12 27,26 13,26" fill="#000000"/>
-  <polygon points="20,17 23,24 17,24" fill="#ffb829"/>
+  <rect x="2" y="2" width="44" height="44" rx="12" fill="#0b0b12" stroke="url(#ifBrandGrad)" stroke-width="2"/>
+  <rect x="10" y="18" width="4.5" height="12" rx="1.5" fill="#ffb829"/>
+  <rect x="16" y="13" width="5" height="22" rx="1.5" fill="#ffffff"/>
+  <rect x="21" y="21.5" width="6" height="5" fill="#8052ff"/>
+  <rect x="27" y="13" width="5" height="22" rx="1.5" fill="#ffffff"/>
+  <rect x="33.5" y="18" width="4.5" height="12" rx="1.5" fill="#ffb829"/>
 </svg>
